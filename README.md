@@ -2,6 +2,16 @@
 
 A Windows 11 / ArcMenu Eleven-style application launcher applet for the **Cinnamon** desktop environment.
 
+## Screenshots
+
+### Centered Layout (Windows 11 Style)
+![Eleven Menu centered layout](screenshots/screenshot3.png)
+
+### Left-Aligned Layout & All Apps View
+| Pinned & Recommended (Left-Aligned) | All Apps (with Edge Fade) |
+| --- | --- |
+| ![Eleven Menu left-aligned home view](screenshots/screenshot1.png) | ![Eleven Menu All Apps view](screenshots/screenshot2.png) |
+
 ## Features
 
 - **Windows 11 Start Layout:** Pinned apps grid (synced with Cinnamon favorites), Recent files & Recommended apps, and an alphabetical **All apps** view with optional top/bottom edge fade.
