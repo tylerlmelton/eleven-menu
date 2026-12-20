@@ -1,0 +1,299 @@
+/* =========================================================
+ * Windows 11 Fluent Panel Button (Matches Fluent Window List)
+ * ========================================================= */
+.eleven-panel-slot {
+    background-color: transparent;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+    padding: 0px;
+    spacing: 0px;
+    text-align: center;
+}
+
+.eleven-panel-slot.eleven-panel-dark {
+    color: rgba(255, 255, 255, 0.92);
+}
+
+.eleven-panel-slot.eleven-panel-light {
+    color: rgba(24, 24, 24, 0.92);
+}
+
+.eleven-panel-tile {
+    border-radius: 5px;
+    border: 1px solid transparent;
+    background-color: transparent;
+    margin: 3px 1px;
+    padding: 0px 8px;
+    spacing: 6px;
+    transition-duration: 120ms;
+}
+
+.eleven-panel-slot.vertical .eleven-panel-tile {
+    margin: 1px 3px;
+    padding: 8px 0px;
+}
+
+/* Dark theme panel button states */
+.eleven-panel-slot.eleven-panel-dark:hover .eleven-panel-tile {
+    background-color: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.07);
+}
+
+.eleven-panel-slot.eleven-panel-dark.eleven-panel-open .eleven-panel-tile {
+    background-color: rgba(255, 255, 255, 0.11);
+    border-color: rgba(255, 255, 255, 0.10);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.eleven-panel-slot.eleven-panel-dark.eleven-panel-open:hover .eleven-panel-tile {
+    background-color: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.13);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.eleven-panel-slot.eleven-panel-dark.eleven-panel-pressed .eleven-panel-tile {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.05);
+}
+
+/* Light theme panel button states */
+.eleven-panel-slot.eleven-panel-light:hover .eleven-panel-tile {
+    background-color: rgba(255, 255, 255, 0.65);
+    border-color: rgba(0, 0, 0, 0.06);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.eleven-panel-slot.eleven-panel-light.eleven-panel-open .eleven-panel-tile {
+    background-color: rgba(255, 255, 255, 0.85);
+    border-color: rgba(0, 0, 0, 0.09);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.eleven-panel-slot.eleven-panel-light.eleven-panel-open:hover .eleven-panel-tile {
+    background-color: rgba(255, 255, 255, 0.96);
+    border-color: rgba(0, 0, 0, 0.11);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.07);
+}
+
+.eleven-panel-slot.eleven-panel-light.eleven-panel-pressed .eleven-panel-tile {
+    background-color: rgba(255, 255, 255, 0.45);
+    border-color: rgba(0, 0, 0, 0.05);
+}
+
+/* Cinnamon panel edit / settings highlight state */
+.eleven-panel-slot:highlight .eleven-panel-tile {
+    background-color: rgba(192, 28, 40, 0.5);
+}
+
+/* =========================================================
+ * Floating Popup Menu Gap & Rounded Corners (Opaque Theme Surface)
+ * ========================================================= */
+.menu.eleven-popup-menu,
+.menu.eleven-popup-menu.menu-top,
+.menu.eleven-popup-menu.menu-bottom,
+.menu.eleven-popup-menu.menu-left,
+.menu.eleven-popup-menu.menu-right {
+    margin: 6px;
+    border-radius: 10px;
+}
+
+.eleven-main-box {
+    width: 570px;
+    padding: 16px 20px 10px 20px;
+    spacing: 12px;
+}
+
+.eleven-search-box {
+    width: 530px;
+    padding-bottom: 4px;
+}
+
+.eleven-search-entry {
+    border-radius: 18px;
+    border: 2px solid #3584e4;
+    padding: 7px 14px;
+    font-size: 10.5pt;
+}
+
+.eleven-section-header {
+    padding: 4px 6px;
+}
+
+.eleven-section-title {
+    font-weight: bold;
+    font-size: 10.5pt;
+}
+
+.eleven-pill-button {
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 9pt;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+.eleven-pill-button:hover,
+.eleven-pill-button:focus {
+    background-color: rgba(255, 255, 255, 0.16);
+}
+
+.eleven-grid-tile {
+    width: 82px;
+    height: 78px;
+    padding: 8px 4px;
+    border-radius: 8px;
+    spacing: 6px;
+}
+
+.eleven-grid-tile:hover,
+.eleven-grid-tile:focus {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.eleven-grid-label {
+    font-size: 8.5pt;
+    text-align: center;
+}
+
+.eleven-list-item {
+    padding: 7px 10px;
+    border-radius: 6px;
+    spacing: 12px;
+}
+
+.eleven-list-item:hover,
+.eleven-list-item:focus {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.eleven-calc-card {
+    padding: 12px 14px;
+    margin: 2px 0px 8px 0px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background-color: rgba(255, 255, 255, 0.08);
+    transition-duration: 100ms;
+}
+
+.eleven-calc-card:hover,
+.eleven-calc-card:focus {
+    background-color: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.24);
+}
+
+.eleven-calc-expr {
+    font-size: 9pt;
+    opacity: 0.72;
+}
+
+.eleven-calc-value {
+    font-size: 16pt;
+    font-weight: bold;
+}
+
+.eleven-calc-hint {
+    font-size: 8.5pt;
+    opacity: 0.65;
+}
+
+.eleven-rec-item {
+    width: 245px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    spacing: 10px;
+}
+
+.eleven-rec-item:hover,
+.eleven-rec-item:focus {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.eleven-context-box {
+    background-color: rgba(28, 28, 32, 0.98);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 8px;
+    padding: 6px;
+    spacing: 2px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+}
+
+.eleven-context-item {
+    padding: 6px 12px;
+    border-radius: 5px;
+    font-size: 9.5pt;
+}
+
+.eleven-context-item:hover,
+.eleven-context-item:focus {
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+.eleven-footer {
+    width: 530px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 10px 6px 2px 6px;
+    margin-top: 4px;
+}
+
+.eleven-user-box {
+    spacing: 8px;
+}
+
+.eleven-places-box,
+.eleven-power-box {
+    spacing: 4px;
+}
+
+.eleven-footer-button {
+    padding: 6px;
+    border-radius: 6px;
+}
+
+.eleven-footer-button:hover,
+.eleven-footer-button:focus {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.eleven-scroll-view StScrollBar {
+    padding: 2px;
+    min-width: 12px;
+}
+
+.eleven-scroll-view StScrollBar StBin#trough {
+    background-color: rgba(128, 128, 128, 0.16);
+    border-radius: 6px;
+}
+
+.eleven-scroll-view StScrollBar StButton#vhandle {
+    background-color: rgba(160, 160, 160, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 6px;
+    min-width: 10px;
+    min-height: 36px;
+}
+
+.eleven-scroll-view StScrollBar StButton#vhandle:hover {
+    background-color: rgba(190, 190, 190, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+.eleven-scroll-view StScrollBar StButton#vhandle:active {
+    background-color: rgba(220, 220, 220, 0.95);
+}
+
+
+/* Keep scrollbar trough invisible across all states inside Eleven Menu */
+.eleven-scroll-view StScrollBar,
+.eleven-scroll-view StScrollBar:hover,
+.eleven-scroll-view StScrollBar:active,
+.eleven-scroll-view StScrollBar StBin#trough,
+.eleven-scroll-view StScrollBar StBin#trough:hover,
+.eleven-scroll-view StScrollBar StBin#trough:active {
+    background-color: transparent !important;
+    background-gradient-direction: none !important;
+    background-image: none !important;
+    border: none !important;
+    border-image: none !important;
+    box-shadow: none !important;
+}
