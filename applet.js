@@ -13,6 +13,9 @@ const Meta = imports.gi.Meta;
 const GLib = imports.gi.GLib;
 const Gio = imports.gi.Gio;
 const Gtk = imports.gi.Gtk;
+const ByteArray = imports.byteArray;
+
+const MODERN_SETTINGS_MAIN_PATH = "/usr/share/cinnamon-settings-modern/main.py";
 
 class ElevenMenuApplet extends Applet.TextIconApplet {
     constructor(metadata, orientation, panelHeight, instanceId) {
@@ -59,7 +62,8 @@ this.settings.bind("menu-icon-size", "menuIconSize", () => this._updatePanelAppe
         this.recentManager = Gtk.RecentManager.get_default();
 
         this._allApps = [];
-        this._searchApps = [];
+        this._modernSettings = [];
+        this._modernSettingsMtime = 0;
         this._navItems = [];
         this._navCols = 1;
         this._viewMode = "home";
@@ -98,11 +102,13 @@ this.settings.bind("menu-icon-size", "menuIconSize", () => this._updatePanelAppe
 
         this._buildUI();
         this._loadApplications();
+        this._loadModernSettingsIndex();
         this._renderHomeView();
         this._updateKeybinding();
 
         this._appsChangedId = this.appSys.connect('installed-changed', () => {
             this._loadApplications();
+            this._loadModernSettingsIndex();
             this._refreshCurrentView();
         });
         this._favChangedId = this.favorites.connect('changed', () => {
@@ -865,7 +871,11 @@ this.settings.bind("menu-icon-size", "menuIconSize", () => this._updatePanelAppe
                     return;
                 }
                 if (this._topSearchResult) {
-                    this._launchApp(this._topSearchResult);
+                    if (this._topSearchResult.type === "setting") {
+                        this._launchSetting(this._topSearchResult.setting);
+                    } else {
+                        this._launchApp(this._topSearchResult.app);
+                    }
                 }
             }
         });
@@ -1219,21 +1229,128 @@ this.settings.bind("menu-icon-size", "menuIconSize", () => this._updatePanelAppe
 
         extractApps(tree.get_root_directory());
 
-        let searchMap = new Map(appsMap);
-        Gio.AppInfo.get_all().forEach(info => {
-            let id = info.get_id();
-            if (!id || searchMap.has(id) || !info.get_commandline()) return;
-            if (typeof info.get_is_hidden === "function" && info.get_is_hidden()) return;
-            if (typeof info.get_string_list === "function") {
-                let onlyShow = info.get_string_list("OnlyShowIn") || [];
-                let allowed = onlyShow.includes("X-Cinnamon") || onlyShow.includes("Cinnamon") || onlyShow.includes("GNOME");
-                if (onlyShow.length > 0 && !allowed) return;
-            }
-            let app = this.appSys.lookup_app(id);
-            if (app && app.get_name()) searchMap.set(id, app);
-        });
-        this._searchApps = Array.from(searchMap.values()).sort((a, b) => a.get_name().localeCompare(b.get_name()));
         this._allApps = Array.from(appsMap.values()).sort((a, b) => a.get_name().localeCompare(b.get_name()));
+    }
+
+    _loadModernSettingsIndex() {
+        if (!GLib.file_test(MODERN_SETTINGS_MAIN_PATH, GLib.FileTest.IS_REGULAR)) {
+            this._modernSettings = [];
+            this._modernSettingsMtime = 0;
+            return;
+        }
+
+        try {
+            let file = Gio.File.new_for_path(MODERN_SETTINGS_MAIN_PATH);
+            let info = file.query_info("time::modified", Gio.FileQueryInfoFlags.NONE, null);
+            let mtime = info.get_attribute_uint64("time::modified");
+            if (mtime && mtime === this._modernSettingsMtime && this._modernSettings.length > 0) {
+                return;
+            }
+
+            let [ok, bytes] = GLib.file_get_contents(MODERN_SETTINGS_MAIN_PATH);
+            if (!ok || !bytes) {
+                this._modernSettings = [];
+                return;
+            }
+
+            let src = ByteArray.toString(bytes);
+            let unescape = (s) => s.replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+
+            let moduleRoutes = new Map();
+            let exactRouteToMod = new Map();
+            let pageRouteToMod = new Map();
+
+            let routesMatch = src.match(/MODULE_ROUTES[^=]*=\s*\{([\s\S]*?)\n\}/);
+            if (routesMatch) {
+                let routeRegex = /["']([^"']+)["']\s*:\s*\(\s*["']([^"']+)["']\s*,\s*(?:["']([^"']+)["']|None)\s*\)/g;
+                let m;
+                while ((m = routeRegex.exec(routesMatch[1])) !== null) {
+                    let mod = m[1];
+                    let pageId = m[2];
+                    let subPageId = m[3] || null;
+                    moduleRoutes.set(mod, { pageId, subPageId });
+
+                    let exactKey = `${pageId}:${subPageId || ""}`;
+                    if (!exactRouteToMod.has(exactKey)) {
+                        exactRouteToMod.set(exactKey, mod);
+                    }
+                    if (!pageRouteToMod.has(pageId) || subPageId === null || subPageId === "main") {
+                        if (!pageRouteToMod.has(pageId) || mod === pageId) {
+                            pageRouteToMod.set(pageId, mod);
+                        }
+                    }
+                }
+            }
+
+            let entries = [];
+            let indexMatch = src.match(/SETTINGS_SEARCH_INDEX[^=]*=\s*\[([\s\S]*?)\n\]/);
+            if (indexMatch) {
+                let entryRegex = /\(\s*"((?:[^"\\]|\\.)*)"\s*,\s*"((?:[^"\\]|\\.)*)"\s*,\s*"((?:[^"\\]|\\.)*)"\s*,\s*"((?:[^"\\]|\\.)*)"\s*,\s*(?:"((?:[^"\\]|\\.)*)"|None)\s*,\s*"((?:[^"\\]|\\.)*)"\s*\)/g;
+                let m;
+                while ((m = entryRegex.exec(indexMatch[1])) !== null) {
+                    let title = unescape(m[1]);
+                    let breadcrumb = unescape(m[2]);
+                    let icon = unescape(m[3]);
+                    let pageId = unescape(m[4]);
+                    let subPageId = m[5] ? unescape(m[5]) : null;
+                    let keywords = unescape(m[6]);
+
+                    let exactKey = `${pageId}:${subPageId || ""}`;
+                    let cliArg = exactRouteToMod.get(exactKey) || null;
+                    if (!cliArg && subPageId) {
+                        if (moduleRoutes.has(subPageId)) {
+                            cliArg = subPageId;
+                        } else {
+                            let prefix = subPageId.split("-")[0];
+                            if (moduleRoutes.has(prefix)) {
+                                cliArg = prefix;
+                            }
+                        }
+                    }
+                    if (!cliArg) {
+                        cliArg = pageRouteToMod.get(pageId) || (moduleRoutes.has(pageId) ? pageId : null);
+                    }
+
+                    entries.push({
+                        title,
+                        breadcrumb,
+                        icon,
+                        pageId,
+                        subPageId,
+                        keywords,
+                        cliArg,
+                        titleLower: title.toLowerCase(),
+                        haystack: `${title} ${breadcrumb} ${keywords}`.toLowerCase()
+                    });
+                }
+            }
+
+            this._modernSettings = entries;
+            this._modernSettingsMtime = mtime;
+        } catch (e) {
+            global.logError(`Eleven Menu: failed to load cinnamon-settings-modern index: ${e}`);
+            this._modernSettings = [];
+        }
+    }
+
+    _searchModernSettings(query) {
+        if (!this._modernSettings || this._modernSettings.length === 0) return [];
+        let q = query.toLowerCase();
+        let tokens = q.split(/\s+/).filter(Boolean);
+        if (tokens.length === 0) return [];
+
+        let scored = [];
+        for (let item of this._modernSettings) {
+            if (tokens.every(tok => item.haystack.includes(tok))) {
+                let score = item.titleLower.includes(q) ? 0 : 1;
+                scored.push({ score, item });
+            }
+        }
+        scored.sort((a, b) => {
+            if (a.score !== b.score) return a.score - b.score;
+            return a.item.titleLower.localeCompare(b.item.titleLower);
+        });
+        return scored.map(s => s.item);
     }
 
     _refreshCurrentView() {
@@ -1316,7 +1433,7 @@ this.settings.bind("menu-icon-size", "menuIconSize", () => this._updatePanelAppe
 
         if (recWidgets.length < 6) {
             let favIds = new Set(favApps.map(a => a.get_id()));
-            let extraApps = (this._searchApps && this._searchApps.length > 0 ? this._searchApps : this._allApps).filter(a => !favIds.has(a.get_id())).slice(0, 6 - recWidgets.length);
+            let extraApps = this._allApps.filter(a => !favIds.has(a.get_id())).slice(0, 6 - recWidgets.length);
             extraApps.forEach(app => {
                 recWidgets.push(this._createRecommendedAppItem(app));
             });
@@ -1819,29 +1936,67 @@ this.settings.bind("menu-icon-size", "menuIconSize", () => this._updatePanelAppe
 
         let q = query.toLowerCase();
 
-        let matches = (this._searchApps.length > 0 ? this._searchApps : this._allApps).filter(app => {
+        let appMatches = this._allApps.filter(app => {
             let appId = (app.get_id() || "").toLowerCase();
             let name = (app.get_name() || "").toLowerCase();
             let desc = (app.get_description() || "").toLowerCase();
             return name.includes(q) || desc.includes(q) || appId.includes(q);
         });
 
-        this._topSearchResult = matches.length > 0 ? matches[0] : null;
+        let settingMatches = this._searchModernSettings(query);
 
-        if (matches.length === 0) {
+        if (appMatches.length > 0) {
+            this._topSearchResult = { type: "app", app: appMatches[0] };
+        } else if (settingMatches.length > 0) {
+            this._topSearchResult = { type: "setting", setting: settingMatches[0] };
+        } else {
+            this._topSearchResult = null;
+        }
+
+        if (appMatches.length === 0 && settingMatches.length === 0) {
             if (!calc) {
-                let emptyLabel = new St.Label({ text: `No applications found for "${query}"` });
+                let emptyText = this._modernSettings.length > 0
+                    ? `No applications or settings found for "${query}"`
+                    : `No applications found for "${query}"`;
+                let emptyLabel = new St.Label({ text: emptyText });
                 emptyLabel.set_style("padding: 16px;");
                 this._contentBox.add_actor(emptyLabel);
             }
             return;
         }
 
-        matches.forEach(app => {
-            let item = this._createListItem(app);
-            this._navItems.push(item);
-            this._contentBox.add_actor(item);
-        });
+        if (appMatches.length > 0) {
+            if (settingMatches.length > 0) {
+                let appsGroupLabel = new St.Label({
+                    text: "Applications",
+                    style_class: 'eleven-search-group-label'
+                });
+                this._contentBox.add_actor(appsGroupLabel);
+            }
+            appMatches.forEach(app => {
+                let item = this._createListItem(app);
+                this._navItems.push(item);
+                this._contentBox.add_actor(item);
+            });
+        }
+
+        if (settingMatches.length > 0) {
+            let settingsGroupLabel = new St.Label({
+                text: "Settings",
+                style_class: 'eleven-search-group-label'
+            });
+            if (appMatches.length > 0) {
+                settingsGroupLabel.set_style("margin-top: 8px;");
+            }
+            this._contentBox.add_actor(settingsGroupLabel);
+
+            let maxSettings = appMatches.length > 0 ? 8 : 12;
+            settingMatches.slice(0, maxSettings).forEach(setting => {
+                let item = this._createSettingListItem(setting);
+                this._navItems.push(item);
+                this._contentBox.add_actor(item);
+            });
+        }
     }
 
     _getScrollAdjustment() {
@@ -2496,6 +2651,75 @@ this.settings.bind("menu-icon-size", "menuIconSize", () => this._updatePanelAppe
 
         this._bindAppInteractions(btn, app);
         return btn;
+    }
+
+    _createSettingListItem(setting) {
+        let btn = new St.Button({
+            style_class: 'eleven-list-item',
+            reactive: true,
+            can_focus: true,
+            x_align: St.Align.START
+        });
+        btn.set_x_expand(true);
+
+        let box = new St.BoxLayout({ style: 'spacing: 12px;' });
+        let iconSize = Number(this.allAppsIconSize) || 24;
+        let icon = new St.Icon({
+            icon_name: setting.icon || 'preferences-system-symbolic',
+            icon_type: St.IconType.SYMBOLIC,
+            icon_size: iconSize,
+            y_align: Clutter.ActorAlign.CENTER
+        });
+        box.add_actor(icon);
+
+        let textBox = new St.BoxLayout({ vertical: true, y_align: Clutter.ActorAlign.CENTER });
+        textBox.set_x_expand(true);
+
+        let titleLabel = new St.Label({ text: setting.title });
+        titleLabel.clutter_text.set_ellipsize(3);
+        textBox.add_actor(titleLabel);
+
+        if (setting.breadcrumb) {
+            let subLabel = new St.Label({
+                text: setting.breadcrumb,
+                style_class: 'eleven-setting-subtitle'
+            });
+            subLabel.clutter_text.set_ellipsize(3);
+            textBox.add_actor(subLabel);
+        }
+
+        box.add_actor(textBox);
+        btn.set_child(box);
+
+        btn.connect('clicked', () => {
+            if (this._shouldSuppressClick()) return;
+            if (this._contextMenuActor) {
+                this._closeContextMenu();
+                return;
+            }
+            this._launchSetting(setting);
+        });
+
+        btn.connect('key-press-event', (actor, event) => {
+            let symbol = event.get_key_symbol();
+            if (symbol === Clutter.KEY_Return || symbol === Clutter.KEY_KP_Enter || symbol === Clutter.KEY_space) {
+                this._launchSetting(setting);
+                return Clutter.EVENT_STOP;
+            }
+            return Clutter.EVENT_PROPAGATE;
+        });
+
+        return btn;
+    }
+
+    _launchSetting(setting) {
+        this._closeContextMenu();
+        if (!this.menu || !this.menu.isOpen) return;
+        this.menu.close();
+        let cmd = setting.cliArg
+            ? `cinnamon-settings ${GLib.shell_quote(setting.cliArg)}`
+            : "cinnamon-settings";
+        Main.Util.spawnCommandLine(cmd);
     }
 
     _launchApp(app) {

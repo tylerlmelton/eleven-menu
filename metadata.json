@@ -1,7 +1,7 @@
 {
     "uuid": "eleven-menu@tylerlmelton",
     "name": "Eleven Menu",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "description": "A Windows 11 / ArcMenu Eleven-style application launcher for Cinnamon",
     "icon": "start-here",
     "max-instances": 1
