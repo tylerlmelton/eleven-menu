@@ -1,0 +1,9 @@
+cinnamon-applet-eleven-menu (1.1.0) noble; urgency=medium
+
+  * Release v1.1.0 with Debian packaging for Launchpad PPA builds.
+  * Install applet system-wide to /usr/share/cinnamon/applets/eleven-menu@tylerlmelton.
+  * Fix applet directory resolution so bundled icons and picker scripts work
+    cleanly from both system-wide (/usr/share/cinnamon/applets) and user-local
+    installations.
+
+ -- Tyler Melton <tylerlmelton@gmail.com>  Mon, 28 Dec 2026 18:42:00 -0600

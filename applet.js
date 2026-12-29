@@ -531,10 +531,22 @@ this.settings.bind("menu-icon-size", "menuIconSize", () => this._updatePanelAppe
         }
     }
 
+    _getAppletDir() {
+        if (this._appletPath) {
+            return this._appletPath;
+        }
+        if (this.metadata && this.metadata.path) {
+            return this.metadata.path;
+        }
+        let userDir = GLib.get_home_dir() + "/.local/share/cinnamon/applets/eleven-menu@tylerlmelton";
+        if (GLib.file_test(userDir, GLib.FileTest.IS_DIR)) {
+            return userDir;
+        }
+        return "/usr/share/cinnamon/applets/eleven-menu@tylerlmelton";
+    }
+
     _openIconGridPicker() {
-        let appletDir = (this.metadata && this.metadata.path)
-            ? this.metadata.path
-            : GLib.get_home_dir() + "/.local/share/cinnamon/applets/eleven-menu@tylerlmelton";
+        let appletDir = this._getAppletDir();
         let scriptPath = `${appletDir}/icon_grid_picker.py`;
 
         try {
@@ -585,9 +597,7 @@ this.settings.bind("menu-icon-size", "menuIconSize", () => this._updatePanelAppe
     }
 
     _updatePanelAppearance() {
-        let appletDir = (this.metadata && this.metadata.path)
-            ? this.metadata.path
-            : GLib.get_home_dir() + "/.local/share/cinnamon/applets/eleven-menu@tylerlmelton";
+        let appletDir = this._getAppletDir();
         let defaultIcon = `${appletDir}/icons/icon-app-launcher-symbolic.svg`;
 
         let preset = (this.panelIconPreset || "").trim();

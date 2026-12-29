@@ -1,0 +1,32 @@
+#!/usr/bin/make -f
+
+UUID := eleven-menu@tylerlmelton
+PKGDIR := $(CURDIR)/debian/cinnamon-applet-eleven-menu
+APPLETDIR := $(PKGDIR)/usr/share/cinnamon/applets/$(UUID)
+
+%:
+	dh $@
+
+override_dh_auto_build:
+	# Pure Cinnamon JS/CSS/JSON + Python helper applet; no compilation step required
+
+override_dh_auto_test:
+	# Skip automated tests during package build
+
+override_dh_auto_install:
+	install -d "$(APPLETDIR)"
+	install -d "$(APPLETDIR)/icons"
+	install -m 0644 \
+		metadata.json \
+		settings-schema.json \
+		stylesheet.css \
+		applet.js \
+		icon.svg \
+		"$(APPLETDIR)/"
+	install -m 0755 \
+		app-picker.py \
+		icon_grid_picker.py \
+		"$(APPLETDIR)/"
+	install -m 0644 \
+		icons/*.svg \
+		"$(APPLETDIR)/icons/"

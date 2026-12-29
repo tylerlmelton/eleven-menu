@@ -5,3 +5,11 @@ __pycache__/
 *.swp
 *~
 .DS_Store
+
+# Debian packaging build artifacts
+debian/.debhelper/
+debian/cinnamon-applet-eleven-menu/
+debian/debhelper-build-stamp
+debian/files
+debian/*.debhelper.log
+debian/*.substvars

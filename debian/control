@@ -1,0 +1,32 @@
+Source: cinnamon-applet-eleven-menu
+Section: x11
+Priority: optional
+Maintainer: Tyler Melton <tylerlmelton@gmail.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.6.2
+Homepage: https://github.com/tylerlmelton/eleven-menu
+Vcs-Git: https://github.com/tylerlmelton/eleven-menu.git
+Vcs-Browser: https://github.com/tylerlmelton/eleven-menu
+Rules-Requires-Root: no
+
+Package: cinnamon-applet-eleven-menu
+Architecture: all
+Depends:
+ ${misc:Depends},
+ cinnamon (>= 6.0),
+ gir1.2-cmenu-3.0,
+ gir1.2-gdkpixbuf-2.0,
+ gir1.2-gtk-3.0,
+ python3,
+ python3-gi,
+Description: Windows 11 / ArcMenu Eleven-style application launcher for Cinnamon
+ Eleven Menu is a Windows 11 Fluent-styled application launcher applet for the
+ Cinnamon desktop environment.
+ .
+ Features include a pinned apps grid synced with Cinnamon favorites, recent
+ files and recommended apps, an alphabetical All apps list with edge fade and
+ touch/pointer drag-scrolling, instant app search with a built-in live
+ calculator and settings search, customizable footer buttons with an
+ auto-detected preferred terminal launcher, visual panel icon picker, and
+ taskbar pinning compatibility with both Fluent Window List and Cinnamon's
+ default Grouped Window List.
